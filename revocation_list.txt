@@ -1,3 +1,8 @@
 # Revocation list. Hash strings here identify tests which have been determined to be bad.
-# Hopefully this list stays empty!
+7df1d2a948c416f5a4416e2f747d2d357d497570
+ab0cea0f2b89ae469a98eaf20dedc9ff2ca08c91
+ba5bb16b5a4306333a359c3abd2169b871ffa42c
+eaaf835a6600a351ee70375c7f6996931411bca5
+1b586a46891182a22b3f55f71e4db4c601ac26e4
+
 
