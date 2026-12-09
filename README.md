@@ -45,6 +45,8 @@ Since a hash uniquely identifies a test, you can load and compare the hash of ea
 
 This way the test suite can be updated for accuracy without requiring large binary updates. Please open issues for any suspected bugs you may run across.
 
+In addition, see [TEST_ERRATA](/TEST_ERRATA.md) for any test or format issues that don't meet the threshold for revocation.
+
 ## Test Methodology
 
 Each test is actually a sequence of two instructions, the instruction under test, and a `HALT` opcode **0xF4**. The initial `ram` state includes the opcode byte for the `HALT` instruction.
