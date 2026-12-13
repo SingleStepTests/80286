@@ -50,7 +50,7 @@ If your emulator raises a divide error whenever the signed quotient is too large
 
 Take test 4297. `AX` contains `0x63B9` (25,529) and the divisor is `0xB9` (−71). The mathematical quotient, rounded toward zero, is −359, which does not fit in a byte. Despite this, the Harris N80C286 used to generate these tests continues to the next instruction with −128 in `AL` and +57 in `AH`. 
 
-### Python reference implementation
+### Python Reference Implementation
 
 A Python reference implementation of 286 division is provided for your reference: [division286.py](reference_impl/division286.py)
 
@@ -69,7 +69,7 @@ assert ax == 0x3980
 
 For `DIV`, pass `signed=False`. On a divide error, catch `DivideError` and read `fault.flags` from the exception. On success, read `result.flags`. The module exports `ARITHMETIC_FLAGS` so you can merge either value with `(old_flags & ~ARITHMETIC_FLAGS) | new_bits`.
 
-### Walking through test 4297
+### Walking Through Test 4297
 
 The Python reference implementation calculates the signed dividend one bit at a time. This gives you a way to reproduce the recorded result and to inspect your own implementation. The test records the final registers and `FLAGS`. The intermediate values below come from the model.
 
@@ -78,7 +78,7 @@ The Python reference implementation calculates the signed dividend one bit at a 
   3. Shift in the next dividend bit, a zero. This is an **8-bit shift**. Bit 7 is shifted out, so the next trial starts with a partial remainder of zero. The remaining trials see 0, 1, 3, 7, 14, 28 and 57. None of which produce a carry when added to `0xB9`.
   4. The eight quotient bits are now `10000000`. A negative quotient of magnitude 128 fits in `AL`. The final remainder is 57, giving `AX = 0x3980`, as recorded in the test.
 
-### Checking the overflow boundaries
+### Checking the Overflow Boundaries
 
 | Boundary case               | Predicted result | Reason                                               |
 | --------------------------- | ---------------- | ---------------------------------------------------- |
@@ -91,7 +91,7 @@ For example, `AX=7F00h` divided by `82h` (−126) has a mathematical quotient of
 
 The same reconstruction predicts that word `IDIV` of `DX:AX=4000:8000h` by `FFFFh` (−1) completes with `AX=8000h` and `DX=0000h`. The four anomalous records in the published suite establish the byte case. The word example is a prediction.
 
-## `FLAGS` and divide errors
+## `FLAGS` and Divide Errors
 
 The six arithmetic flags are architecturally undefined. The Harris 286 used for these tests produces the following values. For `SF`, `ZF`, and `PF`, use the returned remainder on success, the corrected trial remainder on an `IDIV` fault, and the final subtraction result on a `DIV` fault.
 
@@ -102,19 +102,19 @@ The six arithmetic flags are architecturally undefined. The Harris 286 used for 
 - `CF` is set on successful `IDIV` if the divisor is positive. On successful `DIV`, it is set if the quotient is even or if the unsigned sum of remainder and divisor exceeds the operand-width mask. This follows from adding the divisor back to the low bits of the final trial difference. On an `IDIV` fault, use the carry from the final correction addition or the borrow from the final correction subtraction, even if the divider discards the trial result. On a `DIV` fault, use the borrow from the final subtraction.
 - `OF` equals `CF` on success and on an `IDIV` fault. On a `DIV` fault, it records signed overflow in the final subtraction.
 
-### Calculating the FLAGS on the stack
+### Calculating the FLAGS on the Stack
 
 Signed `IDIV` corrects the remainder before checking the quotient. If your implementation uses magnitudes, the correction carry or borrow for `CF` is `(restored_remainder < divisor_magnitude) XOR divisor_negative`. Use the unsigned restored remainder **before** the add-one correction.
 
 For an unsigned `DIV` fault, start with the unsigned high half of the dividend. Process the top `width - 1` bits of the low half, most significant first. For each bit, subtract the divisor if it fits, then shift in the bit, retaining `width + 1` bits. Take the low `width` bits of that partial remainder and perform an operand-width `SUB` of the divisor. All six flags on the stack come from this subtraction.
 
-### Fault delivery
+### Exception Delivery
 
 The dividend registers retain their input values. In real mode, the CPU pushes `FLAGS`, `CS`, and the `IP` of the faulting instruction's first byte (including any prefix), clears `IF` and `TF`, and enters vector `0` with no error code. 
 
-If you are masking undefined flags, the SST metadata provides a comparison mask of `F72Ah`, and an `EXCP` chunk that identifies the `FLAGS` address on the stack. Apply the mask to the flag value on the stack as well as final architectural `FLAGS`. [SST metadata](v1_real_mode/metadata.json) [SST exception format](README.md#exception-format)
+If you are masking undefined flags, the SST metadata provides a comparison mask of `F72Ah`. The faulting test should contain an `EXCP` chunk that identifies the `FLAGS` address on the stack. Apply the mask to the flag value on the stack as well as final architectural `FLAGS`. [SST metadata](v1_real_mode/metadata.json) [SST exception format](README.md#exception-format)
 
-## Test coverage
+## Test Coverage
 
 The last column counts tests that took a general protection fault while fetching a word at offset `0xFFFF`, before division began.
 
