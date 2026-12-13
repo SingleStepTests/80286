@@ -4,7 +4,12 @@
 
 - `decompress.py` will un-gzip all files in the specified directory.
 
-- `moo2json.py` will convert the binary MOO files in this repository to JSON.
-  - Provide the source and destination directory.
-    - `python moo2json.py C:\moo_286_tests C:\json_286_tests`
-  - It is not necessary to decompress them first.
+### MOO to JSON Converter
+
+A script to convert the binary MOO test format to a more traditional `JSON` SST format can be found [here](https://github.com/dbalsom/moo/tree/main/python).
+
+To convert a directory of `.MOO` or `.MOO.gz` files to `JSON`, run:
+
+```
+python python/moo2json.py <MOO input dir> <JSON output dir>
+```
